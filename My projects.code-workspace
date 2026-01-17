@@ -1,0 +1,16 @@
+{
+  "folders": [
+    {
+      "path": "Task1_URL_Shortner"
+    },
+    {
+      "path": "Task2_Event_Registration"
+    },
+    {
+      "path": "Task3_Restaurant_Management_System"
+    }
+  ],
+  "settings": {
+    "liveServer.settings.multiRootWorkspaceName": "Task2_Event_Registration"
+  }
+}
