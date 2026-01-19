@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventory</title>
+  </head>
+  <body>
+    <h1 style="text-align: center">Inventory</h1>
+
+    <ul id="inventory-list"></ul>
+
+    <script>
+      fetch("http://localhost:5000/inventory")
+        .then((res) => res.json())
+        .then((data) => {
+          const list = document.getElementById("inventory-list");
+          list.innerHTML = "";
+          data.forEach((item) => {
+            const li = document.createElement("li");
+            li.textContent = `${item.name} - ${item.quantity} ${item.unit}`;
+            list.appendChild(li);
+          });
+        })
+        .catch((err) => console.error("Error fetching inventory:", err));
+    </script>
+
+    <br />
+    <button onclick="window.location.href = 'index.html'">Back to Home</button>
+  </body>
+</html>

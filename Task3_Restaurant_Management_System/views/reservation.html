@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reservation Page</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        margin: 20px;
+      }
+      form {
+        margin-bottom: 30px;
+      }
+      input,
+      button {
+        margin: 5px;
+        padding: 8px;
+      }
+      ul {
+        list-style-type: none;
+        padding: 0;
+      }
+      li {
+        margin: 8px 0;
+        padding: 6px;
+        border-bottom: 1px solid #ccc;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Reservation Page</h1>
+
+    <!-- Reservation Form -->
+    <form id="reservation-form">
+      <label for="name">Name:</label><br />
+      <input type="text" id="name" name="name" required /><br /><br />
+
+      <label for="email">Email:</label><br />
+      <input type="email" id="email" name="email" required /><br /><br />
+
+      <label for="date">Date:</label><br />
+      <input type="date" id="date" name="date" required /><br /><br />
+
+      <label for="time">Time:</label><br />
+      <input type="time" id="time" name="time" required /><br /><br />
+
+      <label for="guests">Number of Guests:</label><br />
+      <input
+        type="number"
+        id="guests"
+        name="guests"
+        min="1"
+        required
+      /><br /><br />
+
+      <button type="submit">Reserve</button>
+    </form>
+
+    <hr />
+
+    <!-- Reservation List -->
+    <h2>All Reservations</h2>
+    <ul id="reservation-list"></ul>
+
+    <br />
+    <button onclick="window.location.href = 'index.html'">Back to Home</button>
+
+    <script>
+      const form = document.getElementById("reservation-form");
+      const list = document.getElementById("reservation-list");
+
+      // Fetch and display all reservations
+      async function loadReservations() {
+        try {
+          const res = await fetch("http://localhost:5000/reservations");
+          const data = await res.json();
+          list.innerHTML = "";
+          data.forEach((r) => {
+            const li = document.createElement("li");
+            li.textContent = `${r.name} (${r.email}) - ${r.date} at ${r.time} for ${r.guests} guests`;
+            list.appendChild(li);
+          });
+        } catch (err) {
+          console.error("Error loading reservations:", err);
+        }
+      }
+
+      // Handle form submission
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const reservation = {
+          name: form.name.value,
+          email: form.email.value,
+          date: form.date.value,
+          time: form.time.value,
+          guests: form.guests.value,
+        };
+
+        try {
+          await fetch("http://localhost:5000/reservations", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(reservation),
+          });
+
+          form.reset();
+          loadReservations(); // refresh list after new reservation
+        } catch (err) {
+          console.error("Error saving reservation:", err);
+        }
+      });
+
+      // Load reservations when page opens
+      loadReservations();
+    </script>
+
+    <h2>Available Tables</h2>
+    <ul id="tables-list"></ul>
+
+    <script>
+      async function loadTables() {
+        const res = await fetch("http://localhost:5000/tables");
+        const data = await res.json();
+        const list = document.getElementById("tables-list");
+        list.innerHTML = "";
+
+        data.forEach((t) => {
+          const li = document.createElement("li");
+          li.textContent = `Table ${t.number} (capacity: ${t.capacity})`;
+
+          // Check if reserved for selected date/time
+          const date = document.getElementById("date").value;
+          const time = document.getElementById("time").value;
+          const reserved = t.reservations.find(
+            (r) => r.date === date && r.time === time,
+          );
+
+          if (reserved) {
+            li.textContent += " - Unavailable";
+          } else {
+            li.textContent += " - Available";
+          }
+
+          list.appendChild(li);
+        });
+      }
+
+      // Reload tables whenever date/time changes
+      document.getElementById("date").addEventListener("change", loadTables);
+      document.getElementById("time").addEventListener("change", loadTables);
+
+      // Initial load
+      loadTables();
+    </script>
+  </body>
+</html>
